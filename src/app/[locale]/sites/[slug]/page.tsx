@@ -1,6 +1,7 @@
 import { Breadcrumb, Rate, Tag } from "antd";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import AdSlot from "@/components/AdSlot";
 import JsonLd from "@/components/JsonLd";
 import KeyFacts from "@/components/KeyFacts";
 import { ReviewForm, ViewTracker, VisitButton } from "@/components/ToolActions";
@@ -177,6 +178,8 @@ export default async function ToolPage({ params }: P) {
         </article>
       </div>
       <StickyVisit toolId={tool.id} name={name} logo={tool.logoUrl} href={visit.href} rel={visit.rel} label={d.visit} />
+
+      <div className="fun-ad-gap"><AdSlot slot="site_detail" locale={locale} categoryIds={[tool.categoryId]} /></div>
 
       {similar.length > 0 && (
         <section className="wm-section">

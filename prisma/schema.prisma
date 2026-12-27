@@ -212,11 +212,15 @@ enum AdKind {
 
 model AdPlacement {
   id          Int          @id @default(autoincrement())
-  key         String       @unique // site_sponsor (bar under the header), alternatives_top, compare_top (card on those pages)
+  key         String       @unique // site_sponsor (bar under the header); cards: browse_top, site_detail, list_top
   name        String
   kind        AdKind       @default(CARD)
   maxSlots    Int          @default(1)
-  priceNote   Json         @default("{}") // { en, zh } shown on the advertise page
+  priceNote   Json         @default("{}") // { en, zh, ... } shown on the advertise page
+  label       Json         @default("{}") // { en, zh, ... } public name; a language left empty uses the built-in text
+  note        Json         @default("{}") // { en, zh, ... } public description; same fallback
+  enabled     Boolean      @default(true) // off = hidden on the site and on the advertise page
+  showEmpty   Boolean      @default(true) // with nothing booked, show an "advertise here" card
   adsenseSlot String? // fallback Google AdSense slot id when nothing is booked
   campaigns   AdCampaign[]
 }

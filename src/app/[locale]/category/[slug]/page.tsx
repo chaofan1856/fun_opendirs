@@ -1,3 +1,4 @@
+import AdSlot from "@/components/AdSlot";
 import { CatIcon } from "@/components/Cover";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
@@ -79,6 +80,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
       ]}
       filters={{ ...parseFilters(sp), category: slug }}
       query={listingQuery(sp)}
+      ad={<AdSlot slot="browse_top" locale={locale} categoryIds={[cat.id]} />}
     />
   );
 }

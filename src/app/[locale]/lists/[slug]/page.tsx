@@ -1,6 +1,7 @@
 import { Breadcrumb, Col, Row } from "antd";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AdSlot from "@/components/AdSlot";
 import HubCard from "@/components/HubCard";
 import JsonLd from "@/components/JsonLd";
 import PostCard from "@/components/PostCard";
@@ -85,6 +86,7 @@ export default async function HubPage({ params }: P) {
       </section>
 
       <div className="wm-container">
+        <div className="fun-ad-gap"><AdSlot slot="list_top" locale={locale} /></div>
         {sections.map((s) => (
           <section key={s.id} id={`s-${s.id}`} className="wm-section od-hub-section">
             {sections.length > 1 && (

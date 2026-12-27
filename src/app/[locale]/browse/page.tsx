@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdSlot from "@/components/AdSlot";
 import { CatIcon } from "@/components/Cover";
 import Listing, { listingQuery } from "@/components/Listing";
 import { getDict, ts } from "@/lib/i18n";
@@ -44,6 +45,7 @@ export default async function BrowsePage({ params, searchParams }: P) {
       crumbs={[{ name: d.home, path: `/${locale}` }, { name: d.allSites, path: `/${locale}/browse` }]}
       filters={parseFilters(sp)}
       query={listingQuery(sp)}
+      ad={<AdSlot slot="browse_top" locale={locale} />}
     />
   );
 }

@@ -29,12 +29,14 @@ export type Meta = {
 };
 
 const label = (map: Record<string, string>, k: string | number) => map[String(k)] ?? String(k);
-const PLACEMENT_LABEL: Record<string, string> = { site_sponsor: "顶部横幅（全站）" };
-const PLACEMENT_COLOR: Record<string, string> = { site_sponsor: "purple" };
+const PLACEMENT_LABEL: Record<string, string> = { site_sponsor: "顶部横幅（全站）", browse_top: "网站列表卡片", site_detail: "网站详情卡片", list_top: "主题清单卡片" };
+const PLACEMENT_COLOR: Record<string, string> = { site_sponsor: "purple", browse_top: "gold", site_detail: "cyan", list_top: "magenta" };
+const CATEGORY_SLOTS = ["browse_top", "site_detail"];
 const JOB_COLOR: Record<string, string> = { QUEUED: "default", RUNNING: "processing", DONE: "success", NEEDS_REVIEW: "warning", REJECTED: "error", DUPLICATE: "default", FAILED: "error" };
 
 import { api, post } from "./api";
 import { AffiliateTab, BlogTab, FaqTab, HubsTab, InquiriesTab, SeoTab, SettingsTab, TaxonomyTab } from "./AdminContent";
+import PlacementsAdmin from "./PlacementsAdmin";
 import { NewsletterTab } from "./NewsletterAdmin";
 import { AnalyticsTab } from "./AnalyticsAdmin";
 import MembersTab from "./MembersAdmin";
@@ -478,7 +480,8 @@ function AdsTab({ meta }: { meta: Meta | null }) {
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
-  const load = useCallback(async () => setRows(await api("campaigns")), []);
+  const [version, setVersion] = useState(0);
+  const load = useCallback(async () => { setRows(await api("campaigns")); setVersion((v) => v + 1); }, []);
   useEffect(() => {
     load();
   }, [load]);
@@ -505,11 +508,13 @@ function AdsTab({ meta }: { meta: Meta | null }) {
   };
   return (
     <>
+      <Typography.Title level={5} style={{ marginTop: 0 }}>广告位</Typography.Title>
+      <PlacementsAdmin key={version} />
+      <Typography.Title level={5}>投放的广告</Typography.Title>
       <Flex justify="space-between" align="start" gap={12} wrap style={{ marginBottom: 12 }}>
         <Typography.Text type="secondary" style={{ maxWidth: 760 }}>
-          三个广告位：① 全站顶部横幅「Sponsored by 广告主」；② 替代品页顶部卡片（「XX 的替代品」）；③ 对比页顶部卡片（「A vs B」）。
-          ②③ 可以只投某个分类（例如只在「聊天机器人」分类的替代品页出现），留空 = 所有分类。同一广告位的多个广告按权重比例展示，
-          每次打开页面重新抽取；没有投放中的广告时显示「广告投放」入口。链接带 rel=&quot;sponsored nofollow&quot;。
+          网站列表卡片和网站详情卡片可以只投某个分类，留空 = 所有分类。同一广告位的多个广告按权重比例展示，每次打开页面重新抽取。
+          所有广告都标明「赞助」，链接带 rel=&quot;sponsored nofollow&quot;。
         </Typography.Text>
         <Button type="primary" onClick={() => edit()}>新建广告</Button>
       </Flex>
@@ -517,12 +522,12 @@ function AdsTab({ meta }: { meta: Meta | null }) {
         rowKey="id"
         size="middle"
         dataSource={rows}
-        scroll={{ x: 1100 }}
+        scroll={{ x: 1360 }}
         columns={[
           {
-            title: "广告", render: (_, r) => (
+            title: "广告", width: 300, render: (_, r) => (
               <Space direction="vertical" size={0}>
-                <Space size={4}><Tag color={PLACEMENT_COLOR[(r.placement as { key: string })?.key] ?? "default"}>{PLACEMENT_LABEL[(r.placement as { key: string })?.key] ?? "?"}</Tag>{(r.category as { slug: string } | null)?.slug ? <Tag>{(r.category as { slug: string }).slug}</Tag> : null}<b>Sponsored by {String(r.advertiser)}</b></Space>
+                <Space size={4} wrap><Tag color={PLACEMENT_COLOR[(r.placement as { key: string })?.key] ?? "default"}>{PLACEMENT_LABEL[(r.placement as { key: string })?.key] ?? "?"}</Tag>{(r.category as { slug: string } | null)?.slug ? <Tag>{(r.category as { slug: string }).slug}</Tag> : null}<b>Sponsored by {String(r.advertiser)}</b></Space>
                 <Typography.Text type="secondary" style={{ fontSize: 12 }}>{(r.headline as L)?.zh || (r.headline as L)?.en || String(r.title || "")}</Typography.Text>
               </Space>
             ),
@@ -545,7 +550,16 @@ function AdsTab({ meta }: { meta: Meta | null }) {
           { title: "状态", width: 100, dataIndex: "status", render: (v: string, r) => (
             <Switch checkedChildren="投放中" unCheckedChildren="暂停" checked={v === "ACTIVE" && dayjs(String(r.endAt)).isAfter(dayjs())} onChange={async (on) => { await post("setCampaignStatus", { id: r.id, status: on ? "ACTIVE" : "PAUSED" }); load(); }} />
           ) },
-          { title: "", width: 80, fixed: "right" as const, render: (_, r) => <Button size="small" icon={<EditOutlined />} onClick={() => edit(r)}>编辑</Button> },
+          {
+            title: "", width: 140, fixed: "right" as const, render: (_, r) => (
+              <Space>
+                <Button size="small" icon={<EditOutlined />} onClick={() => edit(r)}>编辑</Button>
+                <Popconfirm title="删除这条广告？" description="曝光和点击统计也会一起删除，不能恢复。只想停止展示请用“暂停”。" okText="删除" okButtonProps={{ danger: true }} cancelText="取消" onConfirm={async () => { await post("deleteCampaign", { id: r.id }); message.success("已删除"); load(); }}>
+                  <Button size="small" danger>删除</Button>
+                </Popconfirm>
+              </Space>
+            ),
+          },
         ]}
       />
       <Modal
@@ -583,8 +597,8 @@ function AdsTab({ meta }: { meta: Meta | null }) {
             <Col xs={24} md={12}>
               <Form.Item noStyle shouldUpdate={(a, b) => a.placementKey !== b.placementKey}>
                 {({ getFieldValue }) => (
-                  <Form.Item name="categoryId" label="只投这个分类（可选，留空 = 所有分类）" extra={getFieldValue("placementKey") === "site_sponsor" ? "顶部横幅是全站广告，不能按分类投放" : undefined}>
-                    <Select allowClear showSearch optionFilterProp="label" disabled={getFieldValue("placementKey") === "site_sponsor"} options={meta?.categories.map((c) => ({ value: c.id, label: c.name.zh || c.name.en || c.slug }))} />
+                  <Form.Item name="categoryId" label="只投这个分类（可选，留空 = 所有分类）" extra={CATEGORY_SLOTS.includes(getFieldValue("placementKey")) ? undefined : "这个广告位不能按分类投放"}>
+                    <Select allowClear showSearch optionFilterProp="label" disabled={!CATEGORY_SLOTS.includes(getFieldValue("placementKey"))} options={meta?.categories.map((c) => ({ value: c.id, label: c.name.zh || c.name.en || c.slug }))} />
                   </Form.Item>
                 )}
               </Form.Item>
@@ -616,7 +630,7 @@ function AdsTab({ meta }: { meta: Meta | null }) {
             primary="headline"
             fields={[
               { name: "headline", label: "广告语（一句话，建议 20 字以内；显示在「Sponsored by 广告主」后面）", maxLength: 40 },
-              { name: "body", label: "一句介绍（仅替代品页 / 对比页卡片显示，可选）", maxLength: 90 },
+              { name: "body", label: "一句介绍（只在卡片广告位显示，可选）", maxLength: 90 },
               { name: "cta", label: "链接文字（留空 = “了解详情”；手机上不显示）", maxLength: 16 },
             ]}
           />

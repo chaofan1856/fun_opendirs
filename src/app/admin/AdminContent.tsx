@@ -798,7 +798,7 @@ export function AffiliateTab() {
       }
     >
       <Typography.Paragraph type="secondary">
-        这里只列出已经设置了联盟链接的网站。点「添加联盟链接」，输入网站名称搜索并选择，填入链接后保存即可。设置后，前台「访问官网」按钮（网站详情页、手机端悬浮栏、对比页）
+        这里只列出已经设置了联盟链接的网站。点「添加联盟链接」，输入网站名称搜索并选择，填入链接后保存即可。设置后，前台「访问官网」按钮（网站详情页、手机端悬浮栏）
         会改用联盟链接，并自动加上 rel=&quot;sponsored&quot; 和披露说明；没设置的网站保持官网链接。结构化数据、给 AI 的数据和公开 API 始终使用官网地址。
       </Typography.Paragraph>
       <Table<AffRow>

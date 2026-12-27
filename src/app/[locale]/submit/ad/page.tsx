@@ -3,8 +3,8 @@ import Link from "next/link";
 import AdInquiryForm from "@/components/AdInquiryForm";
 import ContactCards from "@/components/ContactCards";
 import SubmitSwitch from "@/components/SubmitSwitch";
-import { prisma } from "@/lib/db";
-import { getDict, ts } from "@/lib/i18n";
+import { getPlacements } from "@/lib/ads";
+import { getDict } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { getSetting } from "@/lib/settings";
 import type { Locale } from "@/lib/site";
@@ -21,8 +21,7 @@ export async function generateMetadata({ params }: P) {
 export default async function SubmitAdPage({ params }: P) {
   const { locale } = await params;
   const d = getDict(locale);
-  const [placements, contact] = await Promise.all([prisma.adPlacement.findMany({ orderBy: { id: "asc" } }), getSetting("contact")]);
-  const items = placements.map((p) => ({ key: p.key, name: d.placementNames[p.key] ?? p.name, price: ts(p.priceNote, locale) }));
+  const [items, contact] = await Promise.all([getPlacements(locale), getSetting("contact")]);
   return (
     <div className="wm-container" style={{ paddingTop: 24 }}>
       <SubmitSwitch locale={locale} active="ad" />

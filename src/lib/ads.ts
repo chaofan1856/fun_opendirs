@@ -1,10 +1,31 @@
 import "server-only";
 import { prisma } from "./db";
 import type { Locale } from "./site";
-import { ts } from "./i18n";
+import { getDict, hasLocale, ts } from "./i18n";
 
 export const SPONSOR_KEY = "site_sponsor";
-export const PLACEMENT_KEYS = [SPONSOR_KEY] as const;
+/** Card slots: top of website lists, website pages, top of themed lists. */
+export const SLOT_KEYS = ["browse_top", "site_detail", "list_top"] as const;
+export type SlotKey = (typeof SLOT_KEYS)[number];
+export const PLACEMENT_KEYS = [SPONSOR_KEY, ...SLOT_KEYS] as const;
+/** Slots whose pages belong to one category, so a campaign can be limited to it. */
+export const CATEGORY_SLOTS: readonly string[] = ["browse_top", "site_detail"];
+
+export const getPlacement = (key: string) => prisma.adPlacement.findUnique({ where: { key } });
+
+/** Slots on sale, in the visitor language. Text edited in the admin wins; a language left empty there uses the built-in text. */
+export async function getPlacements(locale: Locale) {
+  const d = getDict(locale);
+  const rows = await prisma.adPlacement.findMany({ where: { enabled: true, key: { in: [...PLACEMENT_KEYS] } } });
+  return rows
+    .sort((a, b) => PLACEMENT_KEYS.indexOf(a.key as SlotKey) - PLACEMENT_KEYS.indexOf(b.key as SlotKey))
+    .map((p) => ({
+      key: p.key,
+      name: hasLocale(p.label, locale) ? ts(p.label, locale) : (d.placementNames[p.key] ?? p.name),
+      note: hasLocale(p.note, locale) ? ts(p.note, locale) : (d.placementDescs[p.key] ?? ""),
+      price: ts(p.priceNote, locale),
+    }));
+}
 
 /** One sponsor ad as the sponsor bar renders it, already in the visitor language. */
 export type SponsorAd = {
@@ -35,7 +56,7 @@ export async function getPlacementAds(key: string, locale: Locale, categoryIds?:
   const now = new Date();
   const rows = await prisma.adCampaign.findMany({
     where: {
-      placement: { key },
+      placement: { key, enabled: true },
       status: "ACTIVE",
       startAt: { lte: now },
       endAt: { gt: now },

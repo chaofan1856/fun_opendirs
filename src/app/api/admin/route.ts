@@ -13,11 +13,15 @@ import * as nl from "@/lib/admin-newsletter";
 import { createToolManual, existingTagIds, parseFunFields, parseLogoUrl, prefillTool, toolUrl } from "@/lib/admin-tools";
 import { LOCALIZED_FIELDS as LOCALIZED, TOOL_EDIT_KEYS } from "@/lib/fun";
 import { visitReport } from "@/lib/ga";
-import { PLACEMENT_KEYS, SPONSOR_KEY } from "@/lib/ads";
+import { CATEGORY_SLOTS, PLACEMENT_KEYS, SPONSOR_KEY } from "@/lib/ads";
+import { getDict } from "@/lib/i18n";
 import { CATALOG_TAG } from "@/lib/queries";
 import { deleteMember, listMembers, saveMemberGate, setMemberBlocked } from "@/lib/members";
 import { recomputeRating } from "@/lib/reviews";
 import { shieldSnapshot, unban } from "@/lib/shield";
+
+/** Name of an ad slot as the admin shows it. */
+const slotName = (p: { key: string; name: string; label: unknown }) => (p.label as { zh?: string } | null)?.zh || getDict("zh").placementNames[p.key] || p.name;
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -58,7 +62,7 @@ export async function GET(req: Request) {
     case "meta": {
       const [categories, placements, tools, tags, hubs] = await Promise.all([
         prisma.category.findMany({ orderBy: { sort: "asc" }, select: { id: true, slug: true, name: true } }),
-        prisma.adPlacement.findMany({ select: { id: true, key: true, name: true, maxSlots: true } }),
+        prisma.adPlacement.findMany({ select: { id: true, key: true, name: true, label: true } }).then((ps) => ps.map((p) => ({ id: p.id, key: p.key, name: slotName(p) }))),
         prisma.tool.findMany({ where: { status: "PUBLISHED" }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
         prisma.tag.findMany({ orderBy: { slug: "asc" }, select: { id: true, slug: true, name: true } }),
         prisma.hub.findMany({ orderBy: { sort: "asc" }, select: { id: true, slug: true, name: true } }),
@@ -99,6 +103,15 @@ export async function GET(req: Request) {
       return json(await content.affiliateCandidates());
     case "sources":
       return json(await prisma.ingestSource.findMany({ orderBy: { id: "asc" } }));
+    case "placements": {
+      const now = new Date();
+      const rows = await prisma.adPlacement.findMany({
+        where: { key: { in: [...PLACEMENT_KEYS] } },
+        include: { _count: { select: { campaigns: { where: { status: "ACTIVE", startAt: { lte: now }, endAt: { gt: now } } } } } },
+      });
+      const order = PLACEMENT_KEYS as readonly string[];
+      return json(rows.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)).map(({ _count, ...p }) => ({ ...p, name: slotName(p), running: _count.campaigns })));
+    }
     case "campaigns":
       return json(await prisma.adCampaign.findMany({ orderBy: { createdAt: "desc" }, include: { placement: { select: { key: true } }, tool: { select: { name: true } }, category: { select: { slug: true } } } }));
     case "posts":
@@ -327,8 +340,8 @@ async function handlePost(b: Record<string, any>): Promise<Response> {
       const data = {
         placementId: placement.id,
         toolId: b.toolId ? Number(b.toolId) : null,
-        // the sponsor bar runs on every page; the card slots can be limited to one category
-        categoryId: key !== SPONSOR_KEY && b.categoryId ? Number(b.categoryId) : null,
+        // only slots on pages that belong to a category can be limited to one
+        categoryId: CATEGORY_SLOTS.includes(key) && b.categoryId ? Number(b.categoryId) : null,
         // every language ticked (or none) = the whole site, stored as an empty list
         locales: ((ls: string[]) => (ls.length === LOCALES.length ? [] : ls))(
           LOCALES.filter((l) => Array.isArray(b.locales) && (b.locales as unknown[]).includes(l)),
@@ -352,6 +365,23 @@ async function handlePost(b: Record<string, any>): Promise<Response> {
       revalidatePath("/[locale]", "layout");
       return json({ ok: true });
     }
+    case "savePlacement":
+      await prisma.adPlacement.update({
+        where: { id: Number(b.id) },
+        data: {
+          label: content.cleanLocalized(b.label) as Prisma.InputJsonValue,
+          note: content.cleanLocalized(b.note) as Prisma.InputJsonValue,
+          priceNote: content.cleanLocalized(b.priceNote) as Prisma.InputJsonValue,
+          enabled: Boolean(b.enabled),
+          showEmpty: Boolean(b.showEmpty),
+        },
+      });
+      revalidatePath("/[locale]", "layout");
+      return json({ ok: true });
+    case "deleteCampaign":
+      await prisma.adCampaign.delete({ where: { id: Number(b.id) } });
+      revalidatePath("/[locale]", "layout");
+      return json({ ok: true });
     case "setCampaignStatus":
       await prisma.adCampaign.update({ where: { id: Number(b.id) }, data: { status: b.status } });
       revalidatePath("/[locale]", "layout");

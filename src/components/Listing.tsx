@@ -23,6 +23,7 @@ export default async function Listing({
   filters,
   query,
   after,
+  ad,
   defaultSort = "popular",
 }: {
   locale: Locale;
@@ -34,6 +35,8 @@ export default async function Listing({
   filters: ToolFilters;
   query: Record<string, string | undefined>;
   after?: ReactNode;
+  /** sponsored card between the filters and the results */
+  ad?: ReactNode;
   defaultSort?: "popular" | "new";
 }) {
   const d = getDict(locale);
@@ -65,6 +68,7 @@ export default async function Listing({
         <MemberGate locale={locale} total={total} back={pageHref(basePath, 1, query)} next={pageHref(basePath, page, query)} />
       ) : (
         <>
+          {ad}
           <ToolGrid tools={items} locale={locale} emptyText={d.noResults} />
           <Pager base={basePath} page={page} pages={pages} query={query} />
         </>

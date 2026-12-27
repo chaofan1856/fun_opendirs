@@ -1,7 +1,6 @@
 import { Flex } from "antd";
-import { getSponsorAds, SPONSOR_KEY } from "@/lib/ads";
-import { prisma } from "@/lib/db";
-import { fmt, getDict, ts } from "@/lib/i18n";
+import { getPlacements, getSponsorAds, SPONSOR_KEY } from "@/lib/ads";
+import { fmt, getDict } from "@/lib/i18n";
 import { getStats } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -21,7 +20,7 @@ export async function generateMetadata({ params }: P) {
 export default async function AdvertisePage({ params }: P) {
   const { locale } = await params;
   const d = getDict(locale);
-  const [placements, stats, contact, ads] = await Promise.all([prisma.adPlacement.findMany({ orderBy: { id: "asc" } }), getStats(), getSetting("contact"), getSponsorAds(locale)]);
+  const [placements, stats, contact, ads] = await Promise.all([getPlacements(locale), getStats(), getSetting("contact"), getSponsorAds(locale)]);
   const preview = ads[0];
   return (
     <div className="wm-container" style={{ paddingTop: 32 }}>
@@ -30,10 +29,10 @@ export default async function AdvertisePage({ params }: P) {
       {placements.map((p) => (
         <div key={p.key} id={p.key} className="wm-panel wm-reveal" style={{ marginTop: 24 }}>
           <Flex justify="space-between" align="baseline" wrap gap={8}>
-            <h2 style={{ margin: 0 }}>{d.placementNames[p.key] ?? p.name}</h2>
-            <span style={{ fontSize: 20, fontWeight: 800 }} className="od-grad-text">{ts(p.priceNote, locale)}</span>
+            <h2 style={{ margin: 0 }}>{p.name}</h2>
+            <span style={{ fontSize: 20, fontWeight: 800 }} className="od-grad-text">{p.price}</span>
           </Flex>
-          <p className="wm-muted">{d.placementDescs[p.key] ?? ""}</p>
+          <p className="wm-muted">{p.note}</p>
           {/* what the slot looks like: the sponsor bar with the ad in rotation */}
           {p.key !== SPONSOR_KEY ? (
             <div className="od-sponsor-preview" aria-hidden>
@@ -42,7 +41,7 @@ export default async function AdvertisePage({ params }: P) {
                 <span className="od-slot-main">
                   <span className="od-slot-badge">✦ {d.sponsored} · {SITE_NAME}</span>
                   <span className="od-slot-title">{d.advertiseHere}</span>
-                  <span className="od-slot-body">{d.placementDescs[p.key] ?? ""}</span>
+                  <span className="od-slot-body">{d.advertiseHereSub}</span>
                 </span>
                 <span className="od-slot-cta">{d.adCta} →</span>
               </span>

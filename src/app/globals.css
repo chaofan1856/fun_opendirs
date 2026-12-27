@@ -391,7 +391,7 @@ body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
 .od-tool-main { grid-area: main; min-width: 0; }
 
 @media (max-width: 991px) {
-  .od-tool-layout { display: flex; flex-direction: column; }
+  .od-tool-layout { display: flex; flex-direction: column; align-items: stretch; }
   .od-tool-side { display: contents; }
   .od-tool-hero { order: 1; }
   .od-side-facts { order: 2; }
@@ -716,7 +716,7 @@ body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
 .od-slot-title { font-weight: 700; color: var(--wm-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od-slot-body { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od-slot-cta { flex: none; font-weight: 600; color: var(--wm-primary); white-space: nowrap; }
-.od-slot-empty { padding: 10px 16px; font-size: 13.5px; background: #fff padding-box, repeating-linear-gradient(90deg, #a5b4fc 0 8px, transparent 8px 13px) border-box; }
+.od-slot-empty { padding: 10px 16px; font-size: 13.5px; background: #fff; border: 1px dashed #a5b4fc; }
 .od-slot-empty .od-slot-badge { flex: none; }
 .od-slot-empty .od-slot-text { flex: 1; min-width: 0; }
 @media (max-width: 760px) { .od-slot { gap: 10px; padding: 12px 14px; } .od-slot-cta { display: none; } .od-slot-body { white-space: normal; } }
@@ -942,3 +942,7 @@ button.od-btn { font-family: inherit; cursor: pointer; }
   .fun-detail.wm-panel { grid-template-columns: 1fr; padding: 14px; gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .fun-pick-card, .fun-roam-card { animation: none; } }
+
+/* card ad slot between page sections; takes no space when the slot renders nothing */
+.fun-ad-gap:not(:empty) { margin-top: 24px; }
+.fun-ad-gap .od-slot { margin-bottom: 0; }

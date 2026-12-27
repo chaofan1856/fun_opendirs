@@ -7,7 +7,7 @@ import "../globals.css";
 import Providers from "@/components/Providers";
 import MobileTabBar from "@/components/MobileTabBar";
 import SponsorBar from "@/components/SponsorBar";
-import { getSponsorAds } from "@/lib/ads";
+import { getPlacement, getSponsorAds, SPONSOR_KEY } from "@/lib/ads";
 import { listPosts } from "@/lib/blog";
 import { getGaId } from "@/lib/ga";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
@@ -50,7 +50,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const d = getDict(locale);
-  const [cats, hubList, social, sponsorAds, gaId, blog] = await Promise.all([getCategories(), getHubs(), getSetting("social"), getSponsorAds(locale), getGaId(), listPosts({ take: 1 })]);
+  const [cats, hubList, social, sponsorAds, gaId, blog, bar] = await Promise.all([getCategories(), getHubs(), getSetting("social"), getSponsorAds(locale), getGaId(), listPosts({ take: 1 }), getPlacement(SPONSOR_KEY)]);
   const hubs = hubList.filter((h) => h.showInNav).map((h) => ({ slug: h.slug, icon: h.icon, hue: h.hue, name: ts(h.name, locale), tagline: ts(h.tagline, locale) }));
   const adsense = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const meta = LOCALE_META[locale];
@@ -59,11 +59,11 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         <Providers locale={locale} dir={meta.dir}>
           <SiteHeader locale={locale} hubs={hubs} follow={officialAccounts(social)} />
-          <SponsorBar
+          {bar?.enabled && (sponsorAds.length > 0 || bar.showEmpty) && <SponsorBar
             ads={sponsorAds}
             locale={locale}
             labels={{ sponsoredBy: d.sponsoredBy, advertise: d.advertise, advertiseHere: d.advertiseHere, advertiseHereSub: d.advertiseHereSub, cta: d.adCta }}
-          />
+          />}
           <main>{children}</main>
           <SiteFooter locale={locale} hasBlog={blog.posts.length > 0} hubs={hubs} social={socialLinks(social)} categories={cats.filter((c) => c.count > 0).map((c) => ({ slug: c.slug, name: ts(c.name, locale) }))} />
           <MobileTabBar locale={locale} labels={{ home: d.home, browse: d.browse, roam: d.tabRoam, hubs: d.hubs, submit: d.submitMenu }} />
