@@ -1,0 +1,547 @@
+// opendirs fun - database schema (PostgreSQL)
+// Localized text is stored as JSON: { "en": "...", "zh": "..." } so new languages need no migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ToolStatus {
+  DRAFT
+  PENDING // waiting for human review
+  PUBLISHED
+  REJECTED
+  DEAD // site offline; page shows a retired notice (noindex) and leaves the sitemap
+}
+
+enum ToolSource {
+  SEED
+  SUBMIT
+  CRAWL
+  IMPORT
+  ADMIN
+}
+
+model Category {
+  id          Int              @id @default(autoincrement())
+  slug        String           @unique
+  icon        String // emoji, used in admin and plain text
+  hue         Int              @default(250) // accent colour (HSL hue) of the category
+  sort        Int              @default(0)
+  name        Json // { en, zh }
+  description Json // { en, zh } intro paragraph for the category page (SEO/GEO)
+  tools       Tool[]
+  campaigns   AdCampaign[]
+  followers   CategoryFollow[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Tag {
+  id    Int         @id @default(autoincrement())
+  slug  String      @unique
+  name  Json // { en, zh }
+  tools ToolOnTag[]
+}
+
+model Tool {
+  id             Int              @id @default(autoincrement())
+  slug           String           @unique
+  name           String
+  url            String
+  affiliateUrl   String? // referral link used for "Visit website" buttons when set (rel=sponsored); url stays the official site
+  affiliateNote  String? // admin only: programme, commission, account
+  domain         String           @unique // normalized host, used for de-duplication
+  logoUrl        String?
+  imageUrl       String? // cover picture (16:9) set by an editor; without one the card draws a cover in the category colour
+  tagline        Json // one sentence per locale: what the site is
+  description    Json // one or two sentences per locale: why it is fun
+  howto          Json             @default("{}") // optional, per locale: how to play / where to start
+  minutes        Int              @default(10) // 1 = a minute, 10 = a coffee break, 60 = an hour or more
+  moods          String[]         @default([]) // see MOODS in src/lib/fun.ts
+  sound          Boolean          @default(false) // plays sound (shown before opening; "quiet only" filter)
+  warning        String? // FLASHING | HORROR, see WARNINGS in src/lib/fun.ts
+  textLang       String           @default("en") // language of the site itself: none (no reading needed), en, zh, multi
+  signup         Boolean          @default(false) // true when an account is needed to enjoy it
+  categoryId     Int
+  category       Category         @relation(fields: [categoryId], references: [id])
+  tags           ToolOnTag[]
+  status         ToolStatus       @default(PENDING)
+  source         ToolSource       @default(ADMIN)
+  qualityScore   Int              @default(0) // 0-100, from the ingestion pipeline
+  featured       Boolean          @default(false) // editorial pick, not paid
+  verified       Boolean          @default(false) // paid verified listing: owner confirmed, shown with a badge (never changes ranking)
+  views          Int              @default(0)
+  clicks         Int              @default(0)
+  saves          Int              @default(0)
+  ratingAvg      Float            @default(0)
+  ratingCount    Int              @default(0)
+  reviews        Review[]
+  favorites      Favorite[]
+  campaigns      AdCampaign[]
+  posts          Post[]
+  hubEntries     HubSectionTool[] // industry hub groups this tool was added to by an editor
+  httpStatus     Int?
+  failCount      Int              @default(0) // consecutive failed health checks
+  lastCheckedAt  DateTime?
+  lastVerifiedAt DateTime? // when facts were last verified (shown on page, important for GEO)
+  publishedAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  ingestJobs     IngestJob[]
+  redirects      ToolRedirect[] // old slugs that 301 to this tool
+
+  @@index([status, categoryId])
+  @@index([status, publishedAt])
+  @@index([status, views])
+  @@index([status, minutes])
+}
+
+/**
+ * Old tool URLs (renamed slugs, merged duplicates) that redirect permanently to the tool.
+ */
+model ToolRedirect {
+  fromSlug  String   @id
+  toolId    Int
+  tool      Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([toolId])
+}
+
+model ToolOnTag {
+  toolId Int
+  tagId  Int
+  tool   Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([toolId, tagId])
+  @@index([tagId])
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Review {
+  id         Int          @id @default(autoincrement())
+  toolId     Int
+  tool       Tool         @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  rating     Int // 1-5
+  content    String
+  authorName String
+  userId     Int? // the member who wrote it (email verified); null = written without an account
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  locale     String       @default("en")
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  @@unique([userId, toolId])
+  @@index([toolId, status])
+}
+
+// ---------------------------------------------------------------- ingestion
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  DONE // tool created and published
+  NEEDS_REVIEW // tool created as PENDING
+  REJECTED // not a fun website, spam, unreachable
+  DUPLICATE
+  FAILED
+}
+
+model IngestJob {
+  id             Int        @id @default(autoincrement())
+  url            String
+  domain         String
+  source         ToolSource @default(SUBMIT)
+  status         JobStatus  @default(QUEUED)
+  attempts       Int        @default(0)
+  error          String?
+  note           String? // submitter note / reviewer note
+  submitterEmail String?
+  userId         Int? // the member who submitted it while signed in
+  user           User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  plan           String     @default("free") // free | fast (paid verified listing, processed first)
+  paidAt         DateTime? // set by an editor once the verified-listing payment arrived
+  extracted      Json? // raw page extraction
+  enriched       Json? // structured output from the LLM
+  toolId         Int?
+  tool           Tool?      @relation(fields: [toolId], references: [id], onDelete: SetNull)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([status, createdAt])
+  @@index([domain])
+  @@index([plan, paidAt])
+  @@index([userId])
+  @@index([submitterEmail])
+}
+
+enum SourceType {
+  RSS // RSS / Atom feed whose items link to tool sites
+  SITEMAP // sitemap.xml whose URLs are tool sites
+  URL_LIST // plain text, one URL per line
+}
+
+model IngestSource {
+  id        Int        @id @default(autoincrement())
+  name      String
+  type      SourceType
+  url       String     @unique
+  enabled   Boolean    @default(true)
+  lastRunAt DateTime?
+  lastFound Int        @default(0)
+  createdAt DateTime   @default(now())
+}
+
+// ---------------------------------------------------------------- ads
+
+enum AdKind {
+  CARD // looks like a tool card, labelled "Sponsored"
+  BANNER // image banner
+}
+
+model AdPlacement {
+  id          Int          @id @default(autoincrement())
+  key         String       @unique // site_sponsor (bar under the header), alternatives_top, compare_top (card on those pages)
+  name        String
+  kind        AdKind       @default(CARD)
+  maxSlots    Int          @default(1)
+  priceNote   Json         @default("{}") // { en, zh } shown on the advertise page
+  adsenseSlot String? // fallback Google AdSense slot id when nothing is booked
+  campaigns   AdCampaign[]
+}
+
+enum CampaignStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+model AdCampaign {
+  id              Int            @id @default(autoincrement())
+  placementId     Int
+  placement       AdPlacement    @relation(fields: [placementId], references: [id])
+  toolId          Int? // promote a listed tool (card uses its logo/name)
+  tool            Tool?          @relation(fields: [toolId], references: [id], onDelete: SetNull)
+  categoryId      Int? // only show in this category (null = everywhere)
+  category        Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  locales         String[]       @default([]) // languages to show in; empty = the whole site (all languages)
+  title           String
+  description     String
+  headline        Json           @default("{}") // { en, zh, ... } shown on the sponsor bar; falls back to title
+  body            Json           @default("{}") // { en, zh, ... } one line under the headline; falls back to description
+  cta             Json           @default("{}") // { en, zh, ... } button text; falls back to "Learn more"
+  imageUrl        String?
+  targetUrl       String // https://... or a site path such as /advertise (the visitor language is prepended)
+  advertiser      String
+  advertiserEmail String?
+  weight          Int            @default(1) // rotation weight
+  status          CampaignStatus @default(ACTIVE)
+  startAt         DateTime       @default(now())
+  endAt           DateTime
+  impressions     Int            @default(0)
+  clicks          Int            @default(0)
+  stats           AdStatDaily[]
+  createdAt       DateTime       @default(now())
+
+  @@index([placementId, status, endAt])
+}
+
+model AdStatDaily {
+  campaignId  Int
+  campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  day         DateTime   @db.Date
+  impressions Int        @default(0)
+  clicks      Int        @default(0)
+
+  @@id([campaignId, day])
+}
+
+// ---------------------------------------------------------------- indexing
+
+model IndexingLog {
+  id        Int      @id @default(autoincrement())
+  engine    String // indexnow | baidu
+  urls      Int
+  ok        Boolean
+  response  String?
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------- blog
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Long-form articles (guides, comparisons, round-ups). Body is Markdown per locale; `{{tool:slug}}` embeds a tool card.
+model Post {
+  id          Int        @id @default(autoincrement())
+  slug        String     @unique
+  title       Json // { en, zh, ... }
+  excerpt     Json       @default("{}") // answer-first summary, used for meta description and llms.txt
+  content     Json       @default("{}") // Markdown
+  coverUrl    String?
+  author      String     @default("opendirs editors")
+  keywords    String[]   @default([])
+  status      PostStatus @default(DRAFT)
+  featured    Boolean    @default(false)
+  views       Int        @default(0)
+  hubId       Int?
+  hub         Hub?       @relation(fields: [hubId], references: [id], onDelete: SetNull)
+  tools       Tool[] // tools mentioned in the post: shown as a "tools in this article" block and linked from tool pages
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+// ---------------------------------------------------------------- industry hubs (second-level directories)
+
+/// An industry directory such as "E-commerce" or "Robotics", with its own landing page at /{locale}/hubs/{slug}.
+model Hub {
+  id          Int          @id @default(autoincrement())
+  slug        String       @unique
+  icon        String       @default("🧭")
+  hue         Int          @default(250) // accent colour (HSL hue) of the hub page
+  name        Json
+  tagline     Json         @default("{}")
+  description Json         @default("{}") // intro paragraph (SEO/GEO)
+  faqs        Json         @default("{}") // { en: {q,a}[], zh: {q,a}[] }
+  sort        Int          @default(0)
+  enabled     Boolean      @default(true)
+  showInNav   Boolean      @default(true)
+  sections    HubSection[]
+  posts       Post[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+/// A group inside a hub. Its tools are curated by editors (picked from the catalog), never pulled in automatically.
+model HubSection {
+  id    Int              @id @default(autoincrement())
+  hubId Int
+  hub   Hub              @relation(fields: [hubId], references: [id], onDelete: Cascade)
+  name  Json
+  sort  Int              @default(0)
+  items HubSectionTool[]
+
+  @@index([hubId, sort])
+}
+
+/// A tool placed in a hub group. Removing it only removes it from the group; the tool stays on the site.
+model HubSectionTool {
+  sectionId Int
+  section   HubSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  toolId    Int
+  tool      Tool       @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  sort      Int        @default(0)
+  addedAt   DateTime   @default(now())
+
+  @@id([sectionId, toolId])
+  @@index([toolId])
+}
+
+// ---------------------------------------------------------------- settings
+
+/// Key/value site settings editable in the admin console (e.g. "contact": ad sales contact details, "social": footer links).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------- ad requests
+
+enum InquiryStatus {
+  NEW // not handled yet
+  CONTACTED
+  WON // became a campaign
+  CLOSED // not a fit / no reply
+}
+
+/// A request sent from the public "Submit an ad" form.
+model AdInquiry {
+  id           Int           @id @default(autoincrement())
+  company      String // product or company name
+  url          String
+  placementKey String? // AdPlacement.key, or null = not sure yet
+  budget       String? // budget and dates, free text
+  email        String?
+  telegram     String?
+  note         String?
+  locale       String        @default("en")
+  status       InquiryStatus @default(NEW)
+  adminNote    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------- newsletter (email via Resend)
+
+enum SubscriberStatus {
+  PENDING // waiting for the confirmation click (double opt-in)
+  ACTIVE
+  UNSUBSCRIBED
+  BOUNCED
+}
+
+model Subscriber {
+  id             Int                  @id @default(autoincrement())
+  email          String               @unique // stored lower-case
+  locale         String               @default("en") // newsletters are sent in this language
+  status         SubscriberStatus     @default(PENDING)
+  token          String               @unique // confirm / unsubscribe links
+  source         String? // footer, home, blog, import, admin
+  createdAt      DateTime             @default(now())
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  lastSentAt     DateTime?
+  deliveries     NewsletterDelivery[]
+
+  @@index([status, locale])
+}
+
+enum NewsletterKind {
+  MANUAL
+  WEEKLY
+}
+
+enum NewsletterStatus {
+  DRAFT
+  SENDING
+  SENT
+  FAILED
+}
+
+model Newsletter {
+  id         Int                  @id @default(autoincrement())
+  kind       NewsletterKind       @default(MANUAL)
+  status     NewsletterStatus     @default(DRAFT)
+  subject    Json                 @default("{}") // { en, zh, ... }; empty = default weekly subject
+  intro      Json                 @default("{}") // { en, zh, ... } opening paragraph
+  toolIds    Int[]                @default([]) // tools featured, in order
+  postIds    Int[]                @default([]) // blog posts featured, in order
+  recipients Int                  @default(0) // active subscribers when sending started
+  sent       Int                  @default(0)
+  failed     Int                  @default(0)
+  error      String?
+  sentAt     DateTime?
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  deliveries NewsletterDelivery[]
+}
+
+/**
+ * One email of one newsletter to one subscriber; lets a stopped send resume without duplicates.
+ */
+model NewsletterDelivery {
+  newsletterId Int
+  newsletter   Newsletter @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  subscriberId Int
+  subscriber   Subscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  ok           Boolean
+  resendId     String?
+  error        String?
+  sentAt       DateTime   @default(now())
+
+  @@id([newsletterId, subscriberId])
+}
+
+// ---------------------------------------------------------------- members (sign-up with an emailed code)
+
+/// A registered visitor. The email is proven by a one-time code sent through Resend; there is no password.
+model User {
+  id          Int              @id @default(autoincrement())
+  email       String           @unique // stored lower-case
+  locale      String           @default("en")
+  blocked     Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  lastLoginAt DateTime         @default(now())
+  sessions    UserSession[]
+  mailToken   String?          @unique // unsubscribe link of the followed-categories email; set on the first follow
+  digestAt    DateTime? // tools published after this moment go into the next followed-categories email
+  favorites   Favorite[]
+  lists       FavoriteList[]
+  follows     CategoryFollow[]
+  reviews     Review[]
+  submissions IngestJob[]
+
+  @@index([createdAt])
+  @@index([digestAt])
+}
+
+/// A member's named group of saved tools; shareToken is set while its public link is on.
+model FavoriteList {
+  id         Int        @id @default(autoincrement())
+  userId     Int
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  shareToken String?    @unique
+  createdAt  DateTime   @default(now())
+  favorites  Favorite[]
+
+  @@index([userId])
+}
+
+/// A tool saved by a member, in at most one group.
+model Favorite {
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  toolId    Int
+  tool      Tool          @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  listId    Int?
+  list      FavoriteList? @relation(fields: [listId], references: [id], onDelete: SetNull)
+  createdAt DateTime      @default(now())
+
+  @@id([userId, toolId])
+  @@index([toolId])
+  @@index([listId])
+}
+
+/// A category a member follows: its new tools arrive in one weekly email.
+model CategoryFollow {
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, categoryId])
+  @@index([categoryId])
+}
+
+/// A signed-in browser. Only the SHA-256 of the cookie value is stored.
+model UserSession {
+  tokenHash String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// The latest sign-in code of an email address (one at a time; deleted when used).
+model EmailCode {
+  email     String   @id
+  codeHash  String
+  attempts  Int      @default(0)
+  sentAt    DateTime @default(now())
+  expiresAt DateTime
+}

@@ -1,0 +1,66 @@
+name: Scheduled jobs
+
+# Calls the site's cron endpoints so the directory keeps growing on its own:
+#   - every hour: discover new websites from the enabled data sources, then work through the ingest queue
+#   - every day:  health-check listed websites (dead sites are taken offline after 3 failed checks)
+# Needs the repository secret CRON_SECRET, with the same value as CRON_SECRET in the server's .env.
+# Optional repository variable SITE_URL (defaults to https://fun.opendirs.com).
+# The server's proxy cuts requests at 60 s, so the queue is processed in small batches (3 websites per call).
+
+# Manual only until the site is live. Then uncomment the schedule.
+on:
+  # schedule:
+  #   - cron: "17 * * * *" # hourly, off the top of the hour
+  #   - cron: "40 19 * * *" # daily 19:40 UTC = 03:40 Beijing time
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "ingest or healthcheck"
+        default: ingest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fundirs-scheduled-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Call the cron endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://fun.opendirs.com' }}
+          JOB: ${{ github.event.schedule == '40 19 * * *' && 'healthcheck' || inputs.job || 'ingest' }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "::warning::CRON_SECRET is not set (Settings → Secrets and variables → Actions). Skipping."
+            exit 0
+          fi
+          call() {
+            # prints the HTTP status; a 504 only means the proxy stopped waiting, the server keeps working
+            curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 290 \
+              -H "Authorization: Bearer ${CRON_SECRET}" "${SITE_URL}$1" || echo "000"
+          }
+          if [ "$JOB" = "healthcheck" ]; then
+            code=$(call "/api/cron/healthcheck?limit=40"); echo "healthcheck → HTTP $code"; head -c 600 /tmp/out.json; echo
+            [ "$code" = "401" ] && { echo "::error::CRON_SECRET does not match the server"; exit 1; }
+            exit 0
+          fi
+          # first call also discovers new URLs from the data sources; later calls only work the queue
+          path="/api/cron/ingest?discover=1&perSource=20&limit=3&translate=1"
+          for i in $(seq 1 8); do
+            code=$(call "$path"); echo "batch $i → HTTP $code"; head -c 400 /tmp/out.json; echo
+            if [ "$code" = "401" ]; then echo "::error::CRON_SECRET does not match the server"; exit 1; fi
+            if [ "$code" = "504" ] || [ "$code" = "000" ]; then sleep 60; fi
+            # stop once a batch comes back with nothing processed
+            if [ "$code" = "200" ] && grep -q '"processed":\[\]' /tmp/out.json; then break; fi
+            # the AI account is out of budget/credit: the jobs stay queued for a later run
+            if grep -qiE 'budget|余额不足|credit balance' /tmp/out.json; then echo "::warning::AI budget used up; stopping until it resets"; break; fi
+            path="/api/cron/ingest?limit=3"
+          done

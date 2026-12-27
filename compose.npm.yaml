@@ -1,0 +1,86 @@
+# Create a production .env with POSTGRES_PASSWORD, ADMIN_TOKEN and CRON_SECRET.
+# Use random hex values (openssl rand -hex 32), so the DB password is URL-safe.
+# First deployment, from this directory:
+#   docker compose -f compose.npm.yaml build web
+#   docker compose -f compose.npm.yaml up -d --wait db
+#   docker compose -f compose.npm.yaml run --rm --no-deps web npm run db:deploy
+#   docker compose -f compose.npm.yaml run --rm --no-deps web npm run db:seed
+#   docker compose -f compose.npm.yaml up -d web
+# Seed only on first deployment. Commit migrations for subsequent schema changes.
+# NPM: fun.opendirs.com -> http://fundirs-app:3000
+name: fundirs
+
+# Docker keeps container logs forever by default; cap them at 3 x 10 MB per container.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: fundirs
+      POSTGRES_USER: fundirs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fundirs -d fundirs"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build: .
+    image: fundirs-web:latest # the deploy script commits the prebuilt site into this tag
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    # Hard cap so a runaway Node process restarts instead of pushing the shared VPS into swap.
+    mem_limit: ${WEB_MEM_LIMIT:-1600m}
+    environment:
+      # Cap the V8 heap so full GCs run long before the container limit; RSS settles around 1.2-1.4G.
+      NODE_OPTIONS: --max-old-space-size=${WEB_HEAP_MB:-1024}
+      PAGE_CACHE_MB: ${PAGE_CACHE_MB:-128}
+      IMAGE_CACHE_MB: ${IMAGE_CACHE_MB:-64}
+      # jit=off: Postgres would spend longer compiling these short queries than running them
+      DATABASE_URL: postgresql://fundirs:${POSTGRES_PASSWORD:?}@db:5432/fundirs?connection_limit=5&options=-c%20jit%3Doff
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://fun.opendirs.com}
+      NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-opendirs fun}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN}
+      CRON_SECRET: ${CRON_SECRET:?Set CRON_SECRET}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-sonnet-5.5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      INGEST_MODEL: ${INGEST_MODEL:-claude-opus-5-5}
+      AUTO_PUBLISH_SCORE: ${AUTO_PUBLISH_SCORE:-75}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      BAIDU_PUSH_TOKEN: ${BAIDU_PUSH_TOKEN:-}
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
+      BAIDU_SITE_VERIFICATION: ${BAIDU_SITE_VERIFICATION:-}
+      NEXT_PUBLIC_ADSENSE_CLIENT: ${NEXT_PUBLIC_ADSENSE_CLIENT:-}
+      ADVERTISE_EMAIL: ${ADVERTISE_EMAIL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      backend: {}
+      proxy:
+        aliases:
+          - fundirs-app
+
+networks:
+  backend: {}
+  proxy:
+    external: true
+    name: tgclone_npm-proxy
+
+volumes:
+  postgres_data:

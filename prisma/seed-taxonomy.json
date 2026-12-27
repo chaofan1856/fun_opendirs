@@ -1,0 +1,454 @@
+{
+ "cat": {
+  "play": {
+   "name": {
+    "en": "Play",
+    "zh": "玩一玩",
+    "es": "Jugar",
+    "hi": "खेलें",
+    "ar": "العب",
+    "fr": "Jouer",
+    "bn": "খেলুন",
+    "pt": "Jogar",
+    "ru": "Поиграть",
+    "id": "Bermain",
+    "ja": "あそぶ",
+    "ko": "놀기",
+    "vi": "Chơi"
+   },
+   "text": {
+    "en": "Small games you can start right away.",
+    "zh": "点开就能玩的小游戏。",
+    "es": "Juegos pequeños que empiezan al instante.",
+    "hi": "छोटे खेल जो तुरंत शुरू हो जाते हैं।",
+    "ar": "ألعاب صغيرة تبدأ فورًا.",
+    "fr": "De petits jeux à lancer tout de suite.",
+    "bn": "ছোট খেলা, খুললেই শুরু।",
+    "pt": "Joguinhos que começam na hora.",
+    "ru": "Маленькие игры, которые начинаются сразу.",
+    "id": "Permainan kecil yang bisa langsung dimulai.",
+    "ja": "開いてすぐ始められる小さなゲーム。",
+    "ko": "열자마자 시작하는 작은 게임들.",
+    "vi": "Trò chơi nhỏ, mở ra là chơi được ngay."
+   }
+  },
+  "create": {
+   "name": {
+    "en": "Create",
+    "zh": "动手创作",
+    "es": "Crear",
+    "hi": "बनाएँ",
+    "ar": "اصنع",
+    "fr": "Créer",
+    "bn": "তৈরি করুন",
+    "pt": "Criar",
+    "ru": "Создать",
+    "id": "Berkarya",
+    "ja": "つくる",
+    "ko": "만들기",
+    "vi": "Sáng tạo"
+   },
+   "text": {
+    "en": "Draw, build and paint, no skill needed.",
+    "zh": "画画、搭建、涂抹，不需要基础。",
+    "es": "Dibuja, construye y pinta sin saber nada.",
+    "hi": "बिना हुनर के चित्र बनाएँ, इमारतें गढ़ें, रंग भरें।",
+    "ar": "ارسم وابنِ ولوّن دون أي خبرة.",
+    "fr": "Dessiner, bâtir, peindre, sans aucun talent requis.",
+    "bn": "দক্ষতা ছাড়াই আঁকুন, গড়ুন, রং করুন।",
+    "pt": "Desenhe, construa e pinte, sem precisar saber.",
+    "ru": "Рисуйте, стройте и раскрашивайте без подготовки.",
+    "id": "Menggambar, membangun, dan mewarnai tanpa keahlian.",
+    "ja": "描く、積む、塗る。経験はいりません。",
+    "ko": "그리고, 쌓고, 칠하기. 솜씨는 필요 없어요.",
+    "vi": "Vẽ, xây và tô màu, không cần tay nghề."
+   }
+  },
+  "sound": {
+   "name": {
+    "en": "Listen",
+    "zh": "听一听",
+    "es": "Escuchar",
+    "hi": "सुनें",
+    "ar": "استمع",
+    "fr": "Écouter",
+    "bn": "শুনুন",
+    "pt": "Ouvir",
+    "ru": "Послушать",
+    "id": "Mendengar",
+    "ja": "きく",
+    "ko": "듣기",
+    "vi": "Nghe"
+   },
+   "text": {
+    "en": "Rain, radio, strange instruments and music toys.",
+    "zh": "雨声、电台、奇怪的乐器和音乐玩具。",
+    "es": "Lluvia, radio, instrumentos raros y juguetes musicales.",
+    "hi": "बारिश, रेडियो, अजीब वाद्य और संगीत के खिलौने।",
+    "ar": "مطر وراديو وآلات غريبة وألعاب موسيقية.",
+    "fr": "Pluie, radio, instruments étranges et jouets musicaux.",
+    "bn": "বৃষ্টি, রেডিও, অদ্ভুত বাদ্যযন্ত্র আর সুরের খেলনা।",
+    "pt": "Chuva, rádio, instrumentos estranhos e brinquedos musicais.",
+    "ru": "Дождь, радио, странные инструменты и музыкальные игрушки.",
+    "id": "Hujan, radio, alat musik aneh, dan mainan musik.",
+    "ja": "雨音、ラジオ、不思議な楽器と音のおもちゃ。",
+    "ko": "빗소리, 라디오, 이상한 악기와 음악 장난감.",
+    "vi": "Tiếng mưa, radio, nhạc cụ lạ và đồ chơi âm nhạc."
+   }
+  },
+  "world": {
+   "name": {
+    "en": "See the world",
+    "zh": "看世界",
+    "es": "Ver el mundo",
+    "hi": "दुनिया देखें",
+    "ar": "شاهد العالم",
+    "fr": "Voir le monde",
+    "bn": "পৃথিবী দেখুন",
+    "pt": "Ver o mundo",
+    "ru": "Посмотреть мир",
+    "id": "Melihat dunia",
+    "ja": "世界を見る",
+    "ko": "세상 구경",
+    "vi": "Ngắm thế giới"
+   },
+   "text": {
+    "en": "Windows, streets, ships and planes from everywhere.",
+    "zh": "来自各地的窗外、街道、船和飞机。",
+    "es": "Ventanas, calles, barcos y aviones de todas partes.",
+    "hi": "हर जगह की खिड़कियाँ, सड़कें, जहाज़ और विमान।",
+    "ar": "نوافذ وشوارع وسفن وطائرات من كل مكان.",
+    "fr": "Fenêtres, rues, bateaux et avions de partout.",
+    "bn": "সব জায়গার জানালা, রাস্তা, জাহাজ ও বিমান।",
+    "pt": "Janelas, ruas, navios e aviões de toda parte.",
+    "ru": "Окна, улицы, корабли и самолёты отовсюду.",
+    "id": "Jendela, jalan, kapal, dan pesawat dari mana-mana.",
+    "ja": "各地の窓辺、街角、船と飛行機。",
+    "ko": "세계 곳곳의 창밖, 거리, 배와 비행기.",
+    "vi": "Cửa sổ, đường phố, tàu và máy bay từ khắp nơi."
+   }
+  },
+  "space": {
+   "name": {
+    "en": "Space and nature",
+    "zh": "宇宙与自然",
+    "es": "Espacio y naturaleza",
+    "hi": "अंतरिक्ष और प्रकृति",
+    "ar": "الفضاء والطبيعة",
+    "fr": "Espace et nature",
+    "bn": "মহাকাশ ও প্রকৃতি",
+    "pt": "Espaço e natureza",
+    "ru": "Космос и природа",
+    "id": "Antariksa dan alam",
+    "ja": "宇宙と自然",
+    "ko": "우주와 자연",
+    "vi": "Vũ trụ và thiên nhiên"
+   },
+   "text": {
+    "en": "Stars, weather, the deep sea and wild animals.",
+    "zh": "星空、天气、深海和野生动物。",
+    "es": "Estrellas, clima, mar profundo y animales salvajes.",
+    "hi": "तारे, मौसम, गहरा समुद्र और जंगली जानवर।",
+    "ar": "نجوم وطقس وأعماق البحر وحيوانات برية.",
+    "fr": "Étoiles, météo, grands fonds et animaux sauvages.",
+    "bn": "তারা, আবহাওয়া, গভীর সমুদ্র আর বন্য প্রাণী।",
+    "pt": "Estrelas, clima, mar profundo e animais selvagens.",
+    "ru": "Звёзды, погода, морские глубины и дикие животные.",
+    "id": "Bintang, cuaca, laut dalam, dan satwa liar.",
+    "ja": "星空、天気、深海、野生の動物たち。",
+    "ko": "별, 날씨, 깊은 바다와 야생 동물.",
+    "vi": "Sao, thời tiết, biển sâu và động vật hoang dã."
+   }
+  },
+  "learn": {
+   "name": {
+    "en": "Learn",
+    "zh": "涨知识",
+    "es": "Aprender",
+    "hi": "सीखें",
+    "ar": "تعلّم",
+    "fr": "Apprendre",
+    "bn": "শিখুন",
+    "pt": "Aprender",
+    "ru": "Узнать новое",
+    "id": "Belajar",
+    "ja": "まなぶ",
+    "ko": "배우기",
+    "vi": "Mở mang"
+   },
+   "text": {
+    "en": "Hard ideas explained by things you can move.",
+    "zh": "能动手拖一拖的讲解，难题也变简单。",
+    "es": "Ideas difíciles explicadas con cosas que puedes mover.",
+    "hi": "मुश्किल बातें, उन चीज़ों से जिन्हें आप हिला सकते हैं।",
+    "ar": "أفكار صعبة تشرحها أشياء يمكنك تحريكها.",
+    "fr": "Des idées difficiles expliquées par des objets à manipuler.",
+    "bn": "কঠিন ধারণা, নাড়াচাড়া করা যায় এমন জিনিসে বোঝানো।",
+    "pt": "Ideias difíceis explicadas com coisas que você pode mexer.",
+    "ru": "Сложные идеи на вещах, которые можно подвигать.",
+    "id": "Gagasan sulit dijelaskan dengan benda yang bisa kamu gerakkan.",
+    "ja": "動かしながらわかる、むずかしい話。",
+    "ko": "직접 움직여 보며 이해하는 어려운 이야기.",
+    "vi": "Ý tưởng khó được giải thích bằng thứ bạn có thể kéo thả."
+   }
+  },
+  "data": {
+   "name": {
+    "en": "Playful data",
+    "zh": "数据好玩",
+    "es": "Datos divertidos",
+    "hi": "मज़ेदार डेटा",
+    "ar": "بيانات مسلية",
+    "fr": "Données ludiques",
+    "bn": "মজার তথ্য",
+    "pt": "Dados divertidos",
+    "ru": "Забавные данные",
+    "id": "Data yang seru",
+    "ja": "データで遊ぶ",
+    "ko": "재미있는 데이터",
+    "vi": "Dữ liệu vui"
+   },
+   "text": {
+    "en": "Numbers and charts that are fun to look at.",
+    "zh": "让人忍不住多看两眼的数字和图表。",
+    "es": "Números y gráficos que da gusto mirar.",
+    "hi": "देखने में मज़ेदार आँकड़े और चार्ट।",
+    "ar": "أرقام ورسوم يحلو النظر إليها.",
+    "fr": "Des chiffres et des graphiques agréables à regarder.",
+    "bn": "দেখতে ভালো লাগে এমন সংখ্যা ও চার্ট।",
+    "pt": "Números e gráficos gostosos de olhar.",
+    "ru": "Цифры и графики, на которые приятно смотреть.",
+    "id": "Angka dan grafik yang enak dilihat.",
+    "ja": "つい見入ってしまう数字とグラフ。",
+    "ko": "자꾸 보게 되는 숫자와 그래프.",
+    "vi": "Con số và biểu đồ nhìn là thích."
+   }
+  },
+  "retro": {
+   "name": {
+    "en": "Old internet",
+    "zh": "怀旧互联网",
+    "es": "Internet de antes",
+    "hi": "पुराना इंटरनेट",
+    "ar": "إنترنت زمان",
+    "fr": "Internet d’antan",
+    "bn": "পুরোনো ইন্টারনেট",
+    "pt": "Internet antiga",
+    "ru": "Старый интернет",
+    "id": "Internet lama",
+    "ja": "懐かしのネット",
+    "ko": "옛날 인터넷",
+    "vi": "Internet ngày xưa"
+   },
+   "text": {
+    "en": "Old systems, old pages and the early web.",
+    "zh": "老系统、老网页和早年的网络。",
+    "es": "Sistemas viejos, páginas viejas y la web de los inicios.",
+    "hi": "पुराने सिस्टम, पुराने पेज और शुरुआती वेब।",
+    "ar": "أنظمة قديمة وصفحات قديمة وبدايات الويب.",
+    "fr": "Vieux systèmes, vieilles pages et débuts du web.",
+    "bn": "পুরোনো সিস্টেম, পুরোনো পাতা আর শুরুর দিকের ওয়েব।",
+    "pt": "Sistemas antigos, páginas antigas e o começo da web.",
+    "ru": "Старые системы, старые страницы и ранний веб.",
+    "id": "Sistem lama, halaman lama, dan awal mula web.",
+    "ja": "昔の OS、昔のページ、初期のウェブ。",
+    "ko": "옛 운영체제, 옛 페이지, 초기의 웹.",
+    "vi": "Hệ điều hành cũ, trang cũ và thuở đầu của web."
+   }
+  },
+  "bored": {
+   "name": {
+    "en": "Pointless joy",
+    "zh": "无用但快乐",
+    "es": "Felizmente inútil",
+    "hi": "बेकार पर मज़ेदार",
+    "ar": "بلا فائدة لكن ممتع",
+    "fr": "Joyeusement inutile",
+    "bn": "অকাজের আনন্দ",
+    "pt": "Inútil e feliz",
+    "ru": "Бесполезная радость",
+    "id": "Tak berguna tapi senang",
+    "ja": "無駄だけど幸せ",
+    "ko": "쓸모없지만 행복한",
+    "vi": "Vô dụng mà vui"
+   },
+   "text": {
+    "en": "No use at all, and that is the point.",
+    "zh": "完全没用，这正是重点。",
+    "es": "No sirve para nada, y de eso se trata.",
+    "hi": "किसी काम का नहीं, और यही तो बात है।",
+    "ar": "لا نفع منه إطلاقًا، وهذا هو المقصود.",
+    "fr": "Ça ne sert à rien, et c’est tout l’intérêt.",
+    "bn": "কোনো কাজে লাগে না, আর সেটাই আসল কথা।",
+    "pt": "Não serve para nada, e a graça é essa.",
+    "ru": "Никакой пользы, в этом и смысл.",
+    "id": "Tidak ada gunanya, dan justru itu intinya.",
+    "ja": "まったく役に立たない。そこがいい。",
+    "ko": "아무 쓸모 없는데, 그게 핵심입니다.",
+    "vi": "Chẳng để làm gì, và đó mới là điều hay."
+   }
+  },
+  "story": {
+   "name": {
+    "en": "Stories",
+    "zh": "故事与人心",
+    "es": "Historias",
+    "hi": "कहानियाँ",
+    "ar": "قصص",
+    "fr": "Histoires",
+    "bn": "গল্প",
+    "pt": "Histórias",
+    "ru": "Истории",
+    "id": "Cerita",
+    "ja": "物語",
+    "ko": "이야기",
+    "vi": "Câu chuyện"
+   },
+   "text": {
+    "en": "Secrets, letters, comics and imaginary worlds.",
+    "zh": "秘密、信件、漫画和想象出来的世界。",
+    "es": "Secretos, cartas, cómics y mundos imaginarios.",
+    "hi": "राज़, चिट्ठियाँ, कॉमिक्स और काल्पनिक दुनिया।",
+    "ar": "أسرار ورسائل وقصص مصورة وعوالم خيالية.",
+    "fr": "Secrets, lettres, BD et mondes imaginaires.",
+    "bn": "গোপন কথা, চিঠি, কমিক্স আর কল্পনার জগৎ।",
+    "pt": "Segredos, cartas, quadrinhos e mundos imaginários.",
+    "ru": "Секреты, письма, комиксы и выдуманные миры.",
+    "id": "Rahasia, surat, komik, dan dunia khayalan.",
+    "ja": "秘密、手紙、漫画、想像の世界。",
+    "ko": "비밀, 편지, 만화와 상상 속 세계.",
+    "vi": "Bí mật, thư từ, truyện tranh và thế giới tưởng tượng."
+   }
+  },
+  "cn": {
+   "name": {
+    "en": "Chinese gems",
+    "zh": "中文宝藏",
+    "es": "Joyas chinas",
+    "hi": "चीनी ख़ज़ाने",
+    "ar": "كنوز صينية",
+    "fr": "Trésors chinois",
+    "bn": "চীনের রত্ন",
+    "pt": "Tesouros chineses",
+    "ru": "Китайские находки",
+    "id": "Permata Tiongkok",
+    "ja": "中国の名サイト",
+    "ko": "중국의 보물",
+    "vi": "Kho báu Trung Quốc"
+   },
+   "text": {
+    "en": "Fine websites made in China, most of them in Chinese.",
+    "zh": "值得收藏的中文网站。",
+    "es": "Buenas webs hechas en China, la mayoría en chino.",
+    "hi": "चीन में बनी अच्छी वेबसाइटें, ज़्यादातर चीनी में।",
+    "ar": "مواقع جيدة من الصين، معظمها بالصينية.",
+    "fr": "De beaux sites faits en Chine, la plupart en chinois.",
+    "bn": "চীনে তৈরি ভালো ওয়েবসাইট, বেশিরভাগ চীনা ভাষায়।",
+    "pt": "Bons sites feitos na China, a maioria em chinês.",
+    "ru": "Хорошие сайты из Китая, большинство на китайском.",
+    "id": "Situs bagus dari Tiongkok, kebanyakan berbahasa Tionghoa.",
+    "ja": "中国生まれの良いサイト。多くは中国語です。",
+    "ko": "중국에서 만든 좋은 사이트. 대부분 중국어입니다.",
+    "vi": "Trang hay làm tại Trung Quốc, phần lớn bằng tiếng Trung."
+   }
+  }
+ },
+ "list": {
+  "late-night": {
+   "name": {
+    "en": "Late night",
+    "zh": "深夜放空",
+    "es": "De madrugada",
+    "hi": "देर रात",
+    "ar": "آخر الليل",
+    "fr": "Tard le soir",
+    "bn": "গভীর রাতে",
+    "pt": "Tarde da noite",
+    "ru": "Поздней ночью",
+    "id": "Larut malam",
+    "ja": "深夜にぼんやり",
+    "ko": "늦은 밤",
+    "vi": "Đêm khuya"
+   },
+   "text": {
+    "en": "Open these after you turn off the light",
+    "zh": "关灯之后再点开",
+    "es": "Para abrir con la luz apagada",
+    "hi": "बत्ती बुझाकर खोलें",
+    "ar": "افتحها بعد إطفاء الضوء",
+    "fr": "À ouvrir une fois la lumière éteinte",
+    "bn": "আলো নিভিয়ে খুলুন",
+    "pt": "Para abrir depois de apagar a luz",
+    "ru": "Открывать, когда погашен свет",
+    "id": "Buka setelah lampu dimatikan",
+    "ja": "明かりを消してから開く",
+    "ko": "불을 끄고 나서 열어 보세요",
+    "vi": "Mở ra sau khi tắt đèn"
+   }
+  },
+  "coffee-break": {
+   "name": {
+    "en": "Coffee break",
+    "zh": "摸鱼十分钟",
+    "es": "Pausa del café",
+    "hi": "कॉफ़ी ब्रेक",
+    "ar": "استراحة قهوة",
+    "fr": "Pause café",
+    "bn": "কফি বিরতি",
+    "pt": "Pausa para o café",
+    "ru": "Перерыв на кофе",
+    "id": "Rehat kopi",
+    "ja": "コーヒーブレイク",
+    "ko": "커피 한 잔의 시간",
+    "vi": "Giờ nghỉ cà phê"
+   },
+   "text": {
+    "en": "No sound, easy to close at any time",
+    "zh": "没有声音，随时能关",
+    "es": "Sin sonido y fáciles de cerrar",
+    "hi": "बिना आवाज़, कभी भी बंद करें",
+    "ar": "بلا صوت، وتُغلق في أي لحظة",
+    "fr": "Sans son, à fermer à tout moment",
+    "bn": "শব্দ নেই, যেকোনো সময় বন্ধ করা যায়",
+    "pt": "Sem som, fáceis de fechar",
+    "ru": "Без звука, легко закрыть в любой момент",
+    "id": "Tanpa suara, mudah ditutup kapan saja",
+    "ja": "音なし、いつでも閉じられる",
+    "ko": "소리 없이, 언제든 닫을 수 있게",
+    "vi": "Không có tiếng, tắt lúc nào cũng được"
+   }
+  },
+  "with-kids": {
+   "name": {
+    "en": "With kids",
+    "zh": "带孩子一起看",
+    "es": "Con niños",
+    "hi": "बच्चों के साथ",
+    "ar": "مع الأطفال",
+    "fr": "Avec les enfants",
+    "bn": "বাচ্চাদের সঙ্গে",
+    "pt": "Com crianças",
+    "ru": "С детьми",
+    "id": "Bersama anak",
+    "ja": "子どもといっしょに",
+    "ko": "아이와 함께",
+    "vi": "Cùng con trẻ"
+   },
+   "text": {
+    "en": "Play together and discover the world",
+    "zh": "边玩边认识世界",
+    "es": "Jugar juntos y descubrir el mundo",
+    "hi": "साथ खेलें और दुनिया जानें",
+    "ar": "العبوا معًا واكتشفوا العالم",
+    "fr": "Jouer ensemble et découvrir le monde",
+    "bn": "একসঙ্গে খেলুন আর পৃথিবী চিনুন",
+    "pt": "Brincar juntos e descobrir o mundo",
+    "ru": "Играть вместе и открывать мир",
+    "id": "Bermain bersama dan mengenal dunia",
+    "ja": "遊びながら世界を知る",
+    "ko": "함께 놀며 세상을 알아 가요",
+    "vi": "Vừa chơi vừa khám phá thế giới"
+   }
+  }
+ }
+}

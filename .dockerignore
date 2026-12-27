@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.idea
+.claude
+.codex
+.agents
+.aws
+.repo-clone
+.env
+.env.*
+.pgdata
+*.log
+*.tsbuildinfo
+*.tar.gz
