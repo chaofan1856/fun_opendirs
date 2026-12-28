@@ -1,4 +1,4 @@
-// First content of the site: 11 categories, 122 websites and 3 theme lists, all in 13 languages.
+// First content of the site: 11 categories, 1,145 websites and 3 theme lists, all in 13 languages.
 // Safe to run again: it adds what is missing and never overwrites anything edited in the admin console.
 import { PrismaClient } from "@prisma/client";
 import { domainKey, hostOf } from "../src/lib/url";

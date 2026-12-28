@@ -29,8 +29,8 @@ export default function Cover({ site, big = false }: { site: { slug: string; nam
   const n = seed(site.slug);
   const h = site.category.hue + (n % 25) - 12;
   const path = CATEGORY_ICONS[site.category.slug];
-  const turn = ((n >> 4) % 40) - 20;
-  const blobs = [0, 1, 2].map((i) => ({ x: 30 + ((n >> (i * 5)) % 260), y: 10 + ((n >> (i * 4 + 2)) % 160), r: 26 + ((n >> (i * 3)) % 46) }));
+  const turn = ((n >>> 4) % 40) - 20;
+  const blobs = [0, 1, 2].map((i) => ({ x: 30 + ((n >>> (i * 5)) % 260), y: 10 + ((n >>> (i * 4 + 2)) % 160), r: 26 + ((n >>> (i * 3)) % 46) }));
   return (
     <svg className="fun-cover" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden style={{ background: `hsl(${h} 88% 92%)` }}>
       {blobs.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.r} fill={`hsl(${h + (i - 1) * 24} 85% ${84 - i * 4}%)`} opacity=".7" />)}

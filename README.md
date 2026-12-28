@@ -9,7 +9,7 @@ npm install
 cp .env.example .env      # 填写 DATABASE_URL、ADMIN_TOKEN、CRON_SECRET
 npm run db:start          # 本地数据库，端口 54399，保持运行
 npm run db:deploy         # 建表
-npm run db:seed           # 11 个分类、122 个网站、3 份主题清单；重复执行不会覆盖后台的修改
+npm run db:seed           # 11 个分类、1145 个网站、3 份主题清单；重复执行不会覆盖后台的修改
 npm run build && npx next start -p 3800
 ```
 
