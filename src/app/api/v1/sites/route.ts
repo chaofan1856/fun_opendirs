@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
-import { json } from "@/lib/http";
+import { bad, clientIp, json } from "@/lib/http";
 import { funWhere, parseFilters, searchToolIds } from "@/lib/queries";
-import { canSeeAll } from "@/lib/members";
+import { getMember } from "@/lib/members";
+import { takeSites } from "@/lib/shield";
 import { PAGE_SIZE, abs } from "@/lib/site";
 
 /**
@@ -12,7 +13,7 @@ import { PAGE_SIZE, abs } from "@/lib/site";
 export async function GET(req: Request) {
   const sp = Object.fromEntries(new URL(req.url).searchParams);
   const f = parseFilters(sp);
-  const full = await canSeeAll();
+  const full = Boolean(await getMember()); // always, even while listings are open to everyone: this is the easiest way to copy the catalog
   if (!full && (f.page ?? 1) > 1) {
     const res = json({ error: "Free access is limited to the first page. Register a free account to read more.", register: abs("/en/login") }, { status: 401 });
     res.headers.set("Cache-Control", "no-store");
@@ -37,6 +38,11 @@ export async function GET(req: Request) {
       },
     }),
   ]);
+  if (!takeSites(clientIp(req), rows.length)) {
+    const res = bad("Daily limit reached, please come back tomorrow", 429);
+    res.headers.set("Access-Control-Allow-Origin", "*");
+    return res;
+  }
   const res = json(
     {
       total,

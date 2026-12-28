@@ -34,15 +34,20 @@ export async function proxy(req: NextRequest) {
     return new NextResponse("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   const first = pathname.split("/")[1];
+  // the longest text export counts as a data API request
+  if (pathname === "/llms-full.txt") {
+    const v = await inspect(req, clientIp(req), "api");
+    return v ? refusal(v, "api") : NextResponse.next();
+  }
   if (ROOT_FILES.has(first) && pathname === `/${first}`) return NextResponse.next();
   // anti-scraping (src/lib/shield.ts): the public data APIs, the honeypot and every page request
   if (first === "api") {
     const area = pathname.startsWith(HONEYPOT_PATH) ? "honeypot" : "api";
-    const v = inspect(req, clientIp(req), area);
+    const v = await inspect(req, clientIp(req), area);
     return v ? refusal(v, area) : NextResponse.next();
   }
   if (!first.includes(".")) {
-    const v = inspect(req, clientIp(req), /^\/[a-z]{2}\/(?:sites|blog)\/[^/]+\.md$/.test(pathname) ? "markdown" : "page");
+    const v = await inspect(req, clientIp(req), /^\/[a-z]{2}\/(?:sites|blog)\/[^/]+\.md$/.test(pathname) ? "markdown" : "page");
     if (v) return refusal(v, "page");
   }
   if (LOCALES.includes(first)) return NextResponse.next();

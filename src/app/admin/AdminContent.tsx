@@ -1080,7 +1080,10 @@ type ShieldState = { since: number; counts: Record<string, number>; bans: Shield
 const SHIELD_REASON: Record<string, { label: string; color: string }> = {
   "page-limit": { label: "页面限速", color: "orange" },
   "api-limit": { label: "接口限速", color: "gold" },
+  "sites-limit": { label: "每日网站上限", color: "gold" },
   tool: { label: "脚本/无头浏览器", color: "purple" },
+  "fake-bot": { label: "冒充搜索引擎", color: "magenta" },
+  challenge: { label: "浏览器验证", color: "blue" },
   honeypot: { label: "蜜罐", color: "red" },
   repeat: { label: "反复超限", color: "volcano" },
   ban: { label: "封禁", color: "red" },
@@ -1099,6 +1102,7 @@ function ShieldCard() {
       const v = (s.shield ?? {}) as Record<string, unknown>;
       form.setFieldsValue({
         enabled: true, pagesPerMin: 60, pagesPerHour: 600, apiPerMin: 30, apiPerDay: 2000, blockTools: true, banMinutes: 60,
+        verifyBots: true, challenge: true, challengeAfter: 30, sitesPerDay: 300,
         ...v,
         allowIps: Array.isArray(v.allowIps) ? (v.allowIps as string[]).join("\n") : "",
       });
@@ -1128,7 +1132,8 @@ function ShieldCard() {
     <Card title="防爬虫" loading={!loaded} extra={<Button size="small" onClick={refresh}>刷新状态</Button>}>
       <Typography.Paragraph type="secondary">
         按 IP 限制访问速度，拒绝 python-requests、curl、Scrapy、无头浏览器等脚本直接抓网页，反复超限或点了页面里隐藏的「蜜罐」链接的 IP 会被临时封禁。
-        搜索引擎和 AI 爬虫（Google、Bing、百度、GPTBot、ClaudeBot、Perplexity 等）照常收录，额度是普通访客的 5 倍；数据接口 /api/v1 允许脚本调用，只限速。
+        搜索引擎和 AI 爬虫（Google、Bing、百度、GPTBot、ClaudeBot、Perplexity 等）照常收录，额度更高；自称 Google、Bing、百度等搜索引擎的，会反查 IP 核实，冒充的直接拒绝。
+        翻页较多的访客要通过一次浏览器验证（自动完成，约一秒，24 小时内不再出现）。数据接口 /api/v1 允许脚本调用，未登录只能取每次查询的前 24 个，每天领取总数也有上限。
         你登录后台的浏览器不受限制。计数和封禁保存在内存里，每次部署后清零。
       </Typography.Paragraph>
       <Form form={form} layout="vertical">
@@ -1153,6 +1158,18 @@ function ShieldCard() {
           </Col>
           <Col xs={12} md={3}>
             <Form.Item name="banMinutes" label="封禁（分钟）" extra="蜜罐封 6 倍"><InputNumber min={5} max={1440} style={{ width: "100%" }} /></Form.Item>
+          </Col>
+          <Col xs={12} md={5}>
+            <Form.Item name="verifyBots" label="核实搜索引擎爬虫" valuePropName="checked"><Switch /></Form.Item>
+          </Col>
+          <Col xs={12} md={4}>
+            <Form.Item name="challenge" label="浏览器验证" valuePropName="checked"><Switch /></Form.Item>
+          </Col>
+          <Col xs={12} md={6}>
+            <Form.Item name="challengeAfter" label="每小时看多少页后验证"><InputNumber min={5} max={1000} style={{ width: "100%" }} /></Form.Item>
+          </Col>
+          <Col xs={12} md={6}>
+            <Form.Item name="sitesPerDay" label="每天可看的不同网站" extra="每个访客"><InputNumber min={30} max={20000} style={{ width: "100%" }} /></Form.Item>
           </Col>
           <Col xs={24}>
             <Form.Item name="allowIps" label="IP 白名单" extra="一行一个，不受任何限制；IP 段写前缀，例如 203.0.113.">

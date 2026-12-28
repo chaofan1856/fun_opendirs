@@ -587,6 +587,10 @@ export async function saveSetting(key: string, value: unknown) {
       apiPerDay: num("apiPerDay", 100, 100000),
       blockTools: m.blockTools !== false,
       banMinutes: num("banMinutes", 5, 1440),
+      verifyBots: m.verifyBots !== false,
+      challenge: m.challenge !== false,
+      challengeAfter: num("challengeAfter", 5, 1000),
+      sitesPerDay: num("sitesPerDay", 30, 20000),
       allowIps: allowIps.slice(0, 200),
     };
     await prisma.setting.upsert({ where: { key }, update: { value: v }, create: { key, value: v } });
